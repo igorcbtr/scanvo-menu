@@ -44,10 +44,16 @@ const createDishCard = (dish) => {
 
 const renderDishes = (dishes, container) => {
   container.innerHTML = "";
-  dishes.forEach((dish) => {
-    const dishCard = createDishCard(dish);
-    container.append(dishCard);
-  });
+  if (dishes.length === 0) {
+    const emptyParagraph = document.createElement("p");
+    emptyParagraph.textContent = "No dishes found";
+    container.append(emptyParagraph);
+  } else {
+    dishes.forEach((dish) => {
+      const dishCard = createDishCard(dish);
+      container.append(dishCard);
+    });
+  }
 };
 
 const filterDishes = (dishes, searchQuery, selectedCategory) => {
@@ -55,7 +61,8 @@ const filterDishes = (dishes, searchQuery, selectedCategory) => {
   const normalizedQuery = searchQuery.toLowerCase();
   const filteredDishes = dishes.filter((dish) => {
     return (
-      dish.category.toLowerCase() === normalizedQueryCategory &&
+      (normalizedQueryCategory === "all" ||
+        dish.category.toLowerCase() === normalizedQueryCategory) &&
       dish.name.toLowerCase().includes(normalizedQuery)
     );
   });
@@ -85,9 +92,104 @@ if (app === null) {
       category: "Salads",
     },
   ];
+  let searchQuery = "";
+  let selectedCategory = "All";
+
   const title = document.createElement("h1");
   const dishesGrid = document.createElement("div");
+  const searchInput = document.createElement("input");
+  searchInput.type = "text";
+  searchInput.placeholder = "Search dishes...";
+  searchInput.id = "searchInput";
+  searchInput.classList.add(
+    "w-full",
+    "px-4",
+    "py-3",
+    "rounded-lg",
+    "border",
+    "border-gray-300",
+  );
+  const categoryFilters = document.createElement("div");
+  categoryFilters.classList.add("flex", "gap-2");
+  const allButton = document.createElement("button");
+  allButton.textContent = "All";
+  allButton.dataset.category = "All";
+  allButton.classList.add(
+    "bg-orange-500",
+    "text-white",
+    "px-3",
+    "py-2",
+    "rounded-lg",
+    "cursor-pointer",
+  );
+  const pizzaButton = document.createElement("button");
+  pizzaButton.textContent = "Pizza";
+  pizzaButton.dataset.category = "Pizza";
+  pizzaButton.classList.add(
+    "bg-orange-500",
+    "text-white",
+    "px-3",
+    "py-2",
+    "rounded-lg",
+    "cursor-pointer",
+  );
+  const saladsButton = document.createElement("button");
+  saladsButton.textContent = "Salads";
+  saladsButton.dataset.category = "Salads";
+  saladsButton.classList.add(
+    "bg-orange-500",
+    "text-white",
+    "px-3",
+    "py-2",
+    "rounded-lg",
+    "cursor-pointer",
+  );
+  categoryFilters.append(allButton, pizzaButton, saladsButton);
+  const updateMenu = () => {
+    const filteredDishes = filterDishes(dishes, searchQuery, selectedCategory);
+    renderDishes(filteredDishes, dishesGrid);
+  };
+  const updateCategoryButtons = () => {
+    if (selectedCategory === "All") {
+      allButton.classList.add("bg-orange-500");
+      pizzaButton.classList.remove("bg-orange-500");
+      pizzaButton.classList.add("bg-gray-200");
+      saladsButton.classList.remove("bg-orange-500");
+      saladsButton.classList.add("bg-gray-200");
+    } else if (selectedCategory === "Pizza") {
+      pizzaButton.classList.add("bg-orange-500");
+      allButton.classList.remove("bg-orange-500");
+      allButton.classList.add("bg-gray-200");
+      saladsButton.classList.remove("bg-orange-500");
+      saladsButton.classList.add("bg-gray-200");
+    } else if (selectedCategory === "Salads") {
+      saladsButton.classList.add("bg-orange-500");
+      pizzaButton.classList.remove("bg-orange-500");
+      pizzaButton.classList.add("bg-gray-200");
+      allButton.classList.remove("bg-orange-500");
+      allButton.classList.add("bg-gray-200");
+    }
+  };
+  allButton.addEventListener("click", (event) => {
+    selectedCategory = event.currentTarget.dataset.category;
+    updateCategoryButtons();
+    updateMenu();
+  });
+  pizzaButton.addEventListener("click", (event) => {
+    selectedCategory = event.currentTarget.dataset.category;
+    updateCategoryButtons();
+    updateMenu();
+  });
+  saladsButton.addEventListener("click", (event) => {
+    selectedCategory = event.currentTarget.dataset.category;
+    updateCategoryButtons();
+    updateMenu();
+  });
 
+  searchInput.addEventListener("input", (event) => {
+    searchQuery = event.target.value;
+    updateMenu();
+  });
   dishesGrid.classList.add(
     "grid",
     "grid-cols-1",
@@ -97,12 +199,8 @@ if (app === null) {
   );
 
   app.classList.add("px-4", "md:px-6", "lg:px-8");
-
   title.textContent = "Scanvo Menu";
-  renderDishes(dishes, dishesGrid);
-  app.append(title, dishesGrid);
-  console.log("Scanvo Menu is running!");
-  console.log(filterDishes(dishes, "pizza", "Pizza"));
-  console.log(filterDishes(dishes, "", "Pizza"));
-  console.log(filterDishes(dishes, "caesar", "Pizza"));
+  updateCategoryButtons();
+  updateMenu();
+  app.append(title, searchInput, categoryFilters, dishesGrid);
 }
