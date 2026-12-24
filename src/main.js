@@ -170,18 +170,13 @@ if (app === null) {
       allButton.classList.add("bg-gray-200");
     }
   };
-  allButton.addEventListener("click", (event) => {
-    selectedCategory = event.currentTarget.dataset.category;
-    updateCategoryButtons();
-    updateMenu();
-  });
-  pizzaButton.addEventListener("click", (event) => {
-    selectedCategory = event.currentTarget.dataset.category;
-    updateCategoryButtons();
-    updateMenu();
-  });
-  saladsButton.addEventListener("click", (event) => {
-    selectedCategory = event.currentTarget.dataset.category;
+  categoryFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || !categoryFilters.contains(button)) {
+      return;
+    }
+    const category = button.dataset.category;
+    selectedCategory = category;
     updateCategoryButtons();
     updateMenu();
   });
