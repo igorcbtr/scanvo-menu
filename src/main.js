@@ -2,7 +2,7 @@ import "./styles/input.css";
 
 const app = document.querySelector("#app");
 
-const createDishCard = (dish) => {
+const createDishCard = ({ name, description, price }) => {
   const dishCard = document.createElement("article");
   dishCard.classList.add(
     "flex",
@@ -17,9 +17,9 @@ const createDishCard = (dish) => {
     "md:p-6",
   );
   const dishName = document.createElement("h2");
-  dishName.textContent = dish.name;
+  dishName.textContent = name;
   const dishDescription = document.createElement("p");
-  dishDescription.textContent = dish.description;
+  dishDescription.textContent = description;
   const dishFooter = document.createElement("div");
   dishFooter.classList.add("flex", "justify-between", "items-center");
   const addToCartButton = document.createElement("button");
@@ -36,7 +36,7 @@ const createDishCard = (dish) => {
     "duration-200",
   );
   const dishPrice = document.createElement("p");
-  dishPrice.textContent = `${dish.price} RON`;
+  dishPrice.textContent = `${price} RON`;
   dishFooter.append(dishPrice, addToCartButton);
   dishCard.append(dishName, dishDescription, dishFooter);
   return dishCard;
@@ -59,11 +59,11 @@ const renderDishes = (dishes, container) => {
 const filterDishes = (dishes, searchQuery, selectedCategory) => {
   const normalizedQueryCategory = selectedCategory.toLowerCase();
   const normalizedQuery = searchQuery.toLowerCase();
-  const filteredDishes = dishes.filter((dish) => {
+  const filteredDishes = dishes.filter(({ category, name }) => {
     return (
       (normalizedQueryCategory === "all" ||
-        dish.category.toLowerCase() === normalizedQueryCategory) &&
-      dish.name.toLowerCase().includes(normalizedQuery)
+        category.toLowerCase() === normalizedQueryCategory) &&
+      name.toLowerCase().includes(normalizedQuery)
     );
   });
   return filteredDishes;
