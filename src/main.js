@@ -2,7 +2,10 @@ import "./styles/input.css";
 
 const app = document.querySelector("#app");
 
-const createDishCard = ({ name, description, price }) => {
+const getDishCalories = (dish) => dish?.details?.calories ?? "Not specified";
+
+const createDishCard = (dish) => {
+  const { name, description, price } = dish;
   const dishCard = document.createElement("article");
   dishCard.classList.add(
     "flex",
@@ -20,6 +23,8 @@ const createDishCard = ({ name, description, price }) => {
   dishName.textContent = name;
   const dishDescription = document.createElement("p");
   dishDescription.textContent = description;
+  const dishCalories = document.createElement("p");
+  dishCalories.textContent = `Calories: ${getDishCalories(dish)}`;
   const dishFooter = document.createElement("div");
   dishFooter.classList.add("flex", "justify-between", "items-center");
   const addToCartButton = document.createElement("button");
@@ -38,7 +43,7 @@ const createDishCard = ({ name, description, price }) => {
   const dishPrice = document.createElement("p");
   dishPrice.textContent = `${price} RON`;
   dishFooter.append(dishPrice, addToCartButton);
-  dishCard.append(dishName, dishDescription, dishFooter);
+  dishCard.append(dishName, dishDescription, dishCalories, dishFooter);
   return dishCard;
 };
 
@@ -78,12 +83,18 @@ if (app === null) {
       description: "A Margherita Pizza",
       price: 120,
       category: "Pizza",
+      details: {
+        calories: 450,
+      },
     },
     {
       name: "Pepperoni Pizza",
       description: "Pepperoni Pizza",
       price: 150,
       category: "Pizza",
+      details: {
+        calories: 520,
+      },
     },
     {
       name: "Caesar Salad",
