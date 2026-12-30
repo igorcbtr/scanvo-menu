@@ -79,6 +79,7 @@ if (app === null) {
 } else {
   const dishes = [
     {
+      id: "margherita-pizza",
       name: "Margherita Pizza",
       description: "A Margherita Pizza",
       price: 120,
@@ -88,6 +89,7 @@ if (app === null) {
       },
     },
     {
+      id: "pepperoni-pizza",
       name: "Pepperoni Pizza",
       description: "Pepperoni Pizza",
       price: 150,
@@ -97,12 +99,14 @@ if (app === null) {
       },
     },
     {
+      id: "caesar-salad",
       name: "Caesar Salad",
       description: "A Caesar Salad",
       price: 100,
       category: "Salads",
     },
   ];
+  const cart = [];
   let searchQuery = "";
   let selectedCategory = "All";
 
