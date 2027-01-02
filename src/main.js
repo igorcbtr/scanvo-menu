@@ -1,78 +1,9 @@
 import "./styles/input.css";
-
+import { updateCategoryButtons } from "./updateCategoryButtons";
+import { filterDishes } from "./filterDishes";
+import { renderDishes } from "./renderDishes";
+import { addToCart } from "./addToCart";
 const app = document.querySelector("#app");
-
-const getDishCalories = (dish) => dish?.details?.calories ?? "Not specified";
-
-const createDishCard = (dish) => {
-  const { name, description, price } = dish;
-  const dishCard = document.createElement("article");
-  dishCard.classList.add(
-    "flex",
-    "flex-col",
-    "gap-4",
-    "shadow-sm",
-    "border",
-    "border-orange-200",
-    "bg-orange-50",
-    "p-4",
-    "rounded-xl",
-    "md:p-6",
-  );
-  const dishName = document.createElement("h2");
-  dishName.textContent = name;
-  const dishDescription = document.createElement("p");
-  dishDescription.textContent = description;
-  const dishCalories = document.createElement("p");
-  dishCalories.textContent = `Calories: ${getDishCalories(dish)}`;
-  const dishFooter = document.createElement("div");
-  dishFooter.classList.add("flex", "justify-between", "items-center");
-  const addToCartButton = document.createElement("button");
-  addToCartButton.textContent = "Add to cart";
-  addToCartButton.classList.add(
-    "bg-orange-500",
-    "hover:bg-orange-600",
-    "text-white",
-    "px-4",
-    "py-3",
-    "rounded-lg",
-    "cursor-pointer",
-    "transition-colors",
-    "duration-200",
-  );
-  const dishPrice = document.createElement("p");
-  dishPrice.textContent = `${price} RON`;
-  dishFooter.append(dishPrice, addToCartButton);
-  dishCard.append(dishName, dishDescription, dishCalories, dishFooter);
-  return dishCard;
-};
-
-const renderDishes = (dishes, container) => {
-  container.innerHTML = "";
-  if (dishes.length === 0) {
-    const emptyParagraph = document.createElement("p");
-    emptyParagraph.textContent = "No dishes found";
-    container.append(emptyParagraph);
-  } else {
-    dishes.forEach((dish) => {
-      const dishCard = createDishCard(dish);
-      container.append(dishCard);
-    });
-  }
-};
-
-const filterDishes = (dishes, searchQuery, selectedCategory) => {
-  const normalizedQueryCategory = selectedCategory.toLowerCase();
-  const normalizedQuery = searchQuery.toLowerCase();
-  const filteredDishes = dishes.filter(({ category, name }) => {
-    return (
-      (normalizedQueryCategory === "all" ||
-        category.toLowerCase() === normalizedQueryCategory) &&
-      name.toLowerCase().includes(normalizedQuery)
-    );
-  });
-  return filteredDishes;
-};
 
 if (app === null) {
   console.log("app element does not exist");
@@ -107,6 +38,7 @@ if (app === null) {
     },
   ];
   const cart = [];
+
   let searchQuery = "";
   let selectedCategory = "All";
 
@@ -164,27 +96,7 @@ if (app === null) {
     const filteredDishes = filterDishes(dishes, searchQuery, selectedCategory);
     renderDishes(filteredDishes, dishesGrid);
   };
-  const updateCategoryButtons = () => {
-    if (selectedCategory === "All") {
-      allButton.classList.add("bg-orange-500");
-      pizzaButton.classList.remove("bg-orange-500");
-      pizzaButton.classList.add("bg-gray-200");
-      saladsButton.classList.remove("bg-orange-500");
-      saladsButton.classList.add("bg-gray-200");
-    } else if (selectedCategory === "Pizza") {
-      pizzaButton.classList.add("bg-orange-500");
-      allButton.classList.remove("bg-orange-500");
-      allButton.classList.add("bg-gray-200");
-      saladsButton.classList.remove("bg-orange-500");
-      saladsButton.classList.add("bg-gray-200");
-    } else if (selectedCategory === "Salads") {
-      saladsButton.classList.add("bg-orange-500");
-      pizzaButton.classList.remove("bg-orange-500");
-      pizzaButton.classList.add("bg-gray-200");
-      allButton.classList.remove("bg-orange-500");
-      allButton.classList.add("bg-gray-200");
-    }
-  };
+
   categoryFilters.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || !categoryFilters.contains(button)) {
@@ -192,7 +104,12 @@ if (app === null) {
     }
     const category = button.dataset.category;
     selectedCategory = category;
-    updateCategoryButtons();
+    updateCategoryButtons(
+      allButton,
+      pizzaButton,
+      saladsButton,
+      selectedCategory,
+    );
     updateMenu();
   });
 
@@ -207,10 +124,17 @@ if (app === null) {
     "lg:grid-cols-3",
     "gap-4",
   );
+  dishesGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-dish-id]");
+    if (button && dishesGrid.contains(button)) {
+      const dishId = button.dataset.dishId;
+      addToCart(dishId, dishes, cart);
+    }
+  });
 
   app.classList.add("px-4", "md:px-6", "lg:px-8");
   title.textContent = "Scanvo Menu";
-  updateCategoryButtons();
+  updateCategoryButtons(allButton, pizzaButton, saladsButton, selectedCategory);
   updateMenu();
   app.append(title, searchInput, categoryFilters, dishesGrid);
 }
